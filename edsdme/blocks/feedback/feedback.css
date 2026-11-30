@@ -54,8 +54,13 @@
 }
 
 /* Dialog */
-.feedback-dialog {
+dialog.feedback-dialog {
   position: fixed;
+  margin: 0;
+  left: auto;
+  bottom: auto;
+  inset-inline-start: auto;
+  inset-inline-end: 32px;
   width: 314px;
   max-width: 314px;
   padding: 36px;
@@ -71,10 +76,15 @@
   z-index: 9;
 }
 
+.feedback-dialog::backdrop {
+  background: transparent;
+}
+
 /* Tablet */
 @media (max-width: 900px) {
-  .feedback-dialog {
+  dialog.feedback-dialog {
     right: 16px;
+    inset-inline-end: 16px;
     width: 280px;
     max-width: 280px;
     padding: 28px;
@@ -83,8 +93,9 @@
 
 /* Mobile */
 @media (max-width: 600px) {
-  .feedback-dialog {
+  dialog.feedback-dialog {
     right: 50%;
+    inset-inline-end: 50%;
     transform: translate(50%, -50%);
     width: calc(100% - 32px);
     max-width: 320px;
