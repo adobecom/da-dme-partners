@@ -59,6 +59,7 @@ export default class SmokeTest {
     this.feedbackEmailField = page.locator('input[name="email"]');
     this.feedbackTextArea = page.locator('textarea.feedback-textarea, textarea.input');
     this.feedbackSendButton = page.locator('.feedback-dialog-button.cta');
+    this.feedbackButtonCancelButton = page.locator('.feedback-dialog-button.secondary-cta');
     this.feedBackStars3 = page.locator('sp-action-button[data-rating="3"]');
     this.partnersCardsCollection = page.locator('.single-marketing-resources-card').nth(0);
     this.vipMarketplaceFirstLink = page.getByRole('link', { name: 'What is VIP Marketplace' });
