@@ -766,6 +766,7 @@ test.describe('Smoke Tests', () => {
       await smokeTest.feedBackStars3.waitFor({ state: 'visible', timeout: 30000 });
       await smokeTest.feedBackStars3.click();
       await expect(smokeTest.feedbackSendButton).toBeEnabled();
+      await smokeTest.feedbackButtonCancelButton.click();
     });
     await test.step('Log in', async () => {
       await smokeTest.signInButton.waitFor({ state: 'visible', timeout: 30000 });
