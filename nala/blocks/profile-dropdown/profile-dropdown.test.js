@@ -50,10 +50,13 @@ test.describe('Validate profile dropdown', () => {
     await test.step('Verify edit profile link', async () => {
       const [editProfileTab] = await Promise.all([
         page.context().waitForEvent('page'),
-        await profileDropdownPage.editProfileButton.click(),
+        profileDropdownPage.editProfileButton.click(),
       ]);
-      await editProfileTab.waitForLoadState();
-      await expect(editProfileTab.url()).toContain(`${data.editProfileURL}`);
+      await editProfileTab.waitForURL(
+        (url) => url.href.includes(data.editProfileURL),
+        { waitUntil: 'commit', timeout: 30000 },
+      );
+      expect(editProfileTab.url()).toContain(data.editProfileURL);
     });
 
     await test.step('Verify account management link', async () => {
@@ -61,7 +64,7 @@ test.describe('Validate profile dropdown', () => {
         page.context().waitForEvent('page'),
         await profileDropdownPage.getAccountManagementByText('Open account management').click(),
       ]);
-      await accountManagementTab.waitForLoadState();
+      await accountManagementTab.waitForLoadState('domcontentloaded');
       await expect(accountManagementTab.url()).toContain(`${data.accountManagementURL}`);
     });
 
@@ -70,7 +73,7 @@ test.describe('Validate profile dropdown', () => {
         page.context().waitForEvent('page'),
         await profileDropdownPage.salesCenterButton.click(),
       ]);
-      await salesCenterTab.waitForLoadState();
+      await salesCenterTab.waitForLoadState('domcontentloaded');
       const urlRegex = new RegExp(`.*${data.salesCenterURL}.*`);
       await salesCenterTab.waitForURL(urlRegex, { timeout: 20000 });
       await expect(salesCenterTab.url()).toContain(`${data.salesCenterURL}`);
@@ -79,7 +82,7 @@ test.describe('Validate profile dropdown', () => {
     await test.step('Logout', async () => {
       await profileDropdownPage.getLogoutByText('Sign Out').click();
       const pages = await page.context().pages();
-      await page.waitForLoadState();
+      await page.waitForLoadState('domcontentloaded');
       await expect(pages[0].url())
         .toContain(data.targetAfterLogout);
     });
@@ -118,10 +121,13 @@ test.describe('Validate profile dropdown', () => {
       await test.step('Verify edit profile link', async () => {
         const [editProfileTab] = await Promise.all([
           page.context().waitForEvent('page'),
-          await profileDropdownPage.editProfileButton.click(),
+          profileDropdownPage.editProfileButton.click(),
         ]);
-        await editProfileTab.waitForLoadState();
-        await expect(editProfileTab.url()).toContain(`${feature.data.editProfileURL}`);
+        await editProfileTab.waitForURL(
+          (url) => url.href.includes(feature.data.editProfileURL),
+          { waitUntil: 'commit', timeout: 30000 },
+        );
+        expect(editProfileTab.url()).toContain(feature.data.editProfileURL);
       });
 
       await test.step('Verify account management link', async () => {
@@ -129,7 +135,7 @@ test.describe('Validate profile dropdown', () => {
           page.context().waitForEvent('page'),
           await profileDropdownPage.getAccountManagementByText('Open account management').click(),
         ]);
-        await accountManagementTab.waitForLoadState();
+        await accountManagementTab.waitForLoadState('domcontentloaded');
         await expect(accountManagementTab.url()).toContain(`${feature.data.accountManagementURL}`);
       });
 
@@ -138,14 +144,14 @@ test.describe('Validate profile dropdown', () => {
           page.context().waitForEvent('page'),
           await profileDropdownPage.clickRenewNowButton(feature.data.type),
         ]);
-        await renewalTab.waitForLoadState();
+        await renewalTab.waitForLoadState('domcontentloaded');
         await expect(renewalTab.url()).toContain(`${feature.data.renewNowURL}`);
       });
 
       await test.step('Logout', async () => {
         await profileDropdownPage.getLogoutByText('Sign Out').click();
         const pages = await page.context().pages();
-        await page.waitForLoadState();
+        await page.waitForLoadState('domcontentloaded');
         await expect(pages[0].url())
           .toContain(feature.data.targetAfterLogout);
       });
@@ -188,10 +194,13 @@ test.describe('Validate profile dropdown', () => {
     await test.step('Verify edit profile link', async () => {
       const [editProfileTab] = await Promise.all([
         page.context().waitForEvent('page'),
-        await profileDropdownPage.editProfileButton.click(),
+        profileDropdownPage.editProfileButton.click(),
       ]);
-      await editProfileTab.waitForLoadState();
-      await expect(editProfileTab.url()).toContain(`${data.editProfileURL}`);
+      await editProfileTab.waitForURL(
+        (url) => url.href.includes(data.editProfileURL),
+        { waitUntil: 'commit', timeout: 30000 },
+      );
+      expect(editProfileTab.url()).toContain(data.editProfileURL);
       await editProfileTab.close();
     });
 
@@ -200,7 +209,7 @@ test.describe('Validate profile dropdown', () => {
         page.context().waitForEvent('page'),
         await profileDropdownPage.getAccountManagementByText('打开账户管理').click(),
       ]);
-      await accountManagementTab.waitForLoadState();
+      await accountManagementTab.waitForLoadState('domcontentloaded');
       await expect(accountManagementTab.url()).toContain(`${data.accountManagementURL}`);
       await accountManagementTab.close();
     });
@@ -208,7 +217,7 @@ test.describe('Validate profile dropdown', () => {
     await test.step('Logout', async () => {
       await profileDropdownPage.getLogoutByText('注销').click();
       const pages = await page.context().pages();
-      await page.waitForLoadState();
+      await page.waitForLoadState('domcontentloaded');
       await expect(pages[0].url())
         .toContain(data.targetAfterLogout);
     });
@@ -234,10 +243,13 @@ test.describe('Validate profile dropdown', () => {
     await test.step('Verify edit profile link', async () => {
       const [editProfileTab] = await Promise.all([
         page.context().waitForEvent('page'),
-        await profileDropdownPage.editProfileButton.click(),
+        profileDropdownPage.editProfileButton.click(),
       ]);
-      await editProfileTab.waitForLoadState();
-      await expect(editProfileTab.url()).toContain(`${data.editProfileURL}`);
+      await editProfileTab.waitForURL(
+        (url) => url.href.includes(data.editProfileURL),
+        { waitUntil: 'commit', timeout: 30000 },
+      );
+      expect(editProfileTab.url()).toContain(data.editProfileURL);
     });
 
     await test.step('Verify account management link', async () => {
@@ -245,7 +257,7 @@ test.describe('Validate profile dropdown', () => {
         page.context().waitForEvent('page'),
         await profileDropdownPage.getAccountManagementByText('Open account management').click(),
       ]);
-      await accountManagementTab.waitForLoadState();
+      await accountManagementTab.waitForLoadState('domcontentloaded');
       await expect(accountManagementTab.url()).toContain(`${data.accountManagementURL}`);
     });
 
@@ -254,7 +266,7 @@ test.describe('Validate profile dropdown', () => {
         page.context().waitForEvent('page'),
         await profileDropdownPage.salesCenterButton.click(),
       ]);
-      await salesCenterTab.waitForLoadState();
+      await salesCenterTab.waitForLoadState('domcontentloaded');
       const urlRegex = new RegExp(`.*${data.salesCenterURL}.*`);
       await salesCenterTab.waitForURL(urlRegex, { timeout: 20000 });
       await expect(salesCenterTab.url()).toContain(`${data.salesCenterURL}`);
@@ -263,7 +275,7 @@ test.describe('Validate profile dropdown', () => {
     await test.step('Logout', async () => {
       await profileDropdownPage.getLogoutByText('Sign Out').click();
       const pages = await page.context().pages();
-      await page.waitForLoadState();
+      await page.waitForLoadState('domcontentloaded');
       await expect(pages[0].url())
         .toContain(data.targetAfterLogout);
     });
