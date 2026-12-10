@@ -1,11 +1,11 @@
-import { readFile } from '@web/test-runner-commands';
+import { readFile, sendKeys } from '@web/test-runner-commands';
 import { expect } from '@esm-bundle/chai';
 import sinon from 'sinon';
 import { setLibs } from '../../../edsdme/scripts/utils.js';
 
 async function openFeedbackDialog(button) {
   button.click();
-  await Promise.all([...document.querySelectorAll('.feedback-dialog sp-field-label, .feedback-dialog sp-textfield')]
+  await Promise.all([...document.querySelectorAll('.feedback-dialog sp-field-label, .feedback-dialog sp-textfield, .feedback-dialog sp-action-button')]
     .map((element) => element.updateComplete));
 }
 
@@ -123,10 +123,92 @@ describe('feedback block', () => {
 
       const stickyButton = document.querySelector('.sticky-feedback-button');
       expect(stickyButton).to.exist;
+      expect(stickyButton.getAttribute('aria-haspopup')).to.equal('dialog');
       await openFeedbackDialog(stickyButton);
 
       const dialog = document.querySelector('.feedback-dialog');
       expect(dialog).to.exist;
+      expect(dialog.matches('dialog:modal')).to.be.true;
+      expect(dialog.getAttribute('aria-modal')).to.equal('true');
+      expect(dialog.querySelector(`#${dialog.getAttribute('aria-labelledby')}`)).to.equal(document.activeElement);
+      expect(dialog.querySelector(`#${dialog.getAttribute('aria-describedby')}`).textContent).to.equal('How satisfied were you with this page? Be as candid as you want, all feedback is kept anonymous.');
+    });
+
+    it('should keep keyboard navigation inside the modal without consuming VoiceOver arrow keys', async () => {
+      const { default: init } = await import('../../../edsdme/blocks/feedback/feedback.js');
+      await init(document.querySelector('.feedback'));
+
+      const backgroundButton = document.createElement('button');
+      backgroundButton.textContent = 'Background action';
+      document.body.appendChild(backgroundButton);
+      const stickyButton = document.querySelector('.sticky-feedback-button');
+      await openFeedbackDialog(stickyButton);
+
+      const dialog = document.querySelector('.feedback-dialog');
+      const title = dialog.querySelector('.feedback-title');
+      const cancelButton = dialog.querySelector('.secondary-cta');
+      const sendButton = dialog.querySelector('.cta');
+      expect(document.activeElement).to.equal(title);
+      expect(sendButton.disabled).to.be.true;
+
+      for (const rating of [0, 3]) {
+        if (rating) {
+          dialog.querySelector(`[data-rating="${rating}"]`).click();
+          expect(sendButton.disabled).to.be.false;
+        }
+        for (const reverse of [false, true]) {
+          cancelButton.focus();
+          if (reverse) await sendKeys({ down: 'Shift' });
+          try {
+            for (let step = 0; step < 12; step += 1) {
+              await sendKeys({ press: 'Tab' });
+              // Native dialogs allow browser chrome focus, reported as body, at the tab boundary.
+              if (document.activeElement === document.body) {
+                await sendKeys({ press: 'Tab' });
+              }
+              expect(dialog.contains(document.activeElement)).to.be.true;
+              expect(document.activeElement).to.not.equal(dialog.querySelector('.feedback-context-field'));
+              expect(document.activeElement).to.not.equal(backgroundButton);
+              expect(document.activeElement).to.not.equal(stickyButton);
+            }
+          } finally {
+            if (reverse) await sendKeys({ up: 'Shift' });
+          }
+        }
+      }
+
+      title.focus();
+      const onKeydown = sinon.spy();
+      document.body.addEventListener('keydown', onKeydown);
+      try {
+        for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
+          for (const voiceOver of [false, true]) {
+            const event = new KeyboardEvent('keydown', {
+              key,
+              ctrlKey: voiceOver,
+              altKey: voiceOver,
+              bubbles: true,
+              cancelable: true,
+              composed: true,
+            });
+            title.dispatchEvent(event);
+            expect(event.defaultPrevented).to.be.false;
+            expect(onKeydown.lastCall.args[0]).to.equal(event);
+            expect(document.activeElement).to.equal(title);
+            expect(dialog.open).to.be.true;
+          }
+        }
+      } finally {
+        document.body.removeEventListener('keydown', onKeydown);
+      }
+
+      await sendKeys({ press: 'Escape' });
+      expect(document.querySelector('.feedback-dialog')).to.not.exist;
+      expect(stickyButton.classList.contains('hidden')).to.be.false;
+      expect(document.activeElement).to.equal(stickyButton);
+
+      await openFeedbackDialog(stickyButton);
+      expect(document.querySelectorAll('sp-action-button[selected]').length).to.equal(3);
     });
 
     it('should show email field when user is not signed in', async () => {
@@ -234,6 +316,7 @@ describe('feedback block', () => {
       cancelButton.click();
 
       expect(document.querySelector('.feedback-dialog')).to.not.exist;
+      expect(document.activeElement).to.equal(stickyButton);
 
       await openFeedbackDialog(stickyButton);
 
@@ -244,6 +327,7 @@ describe('feedback block', () => {
       dialog.click();
 
       expect(document.querySelector('.feedback-dialog')).to.not.exist;
+      expect(document.activeElement).to.equal(stickyButton);
     });
 
     it('should submit feedback successfully', async () => {
