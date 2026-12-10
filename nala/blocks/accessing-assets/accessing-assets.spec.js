@@ -118,7 +118,7 @@ export default {
       tcid: '10',
       name: '@accessing-restricted-asset-user-logged-in-to-adobe',
       path: 'https://www.stage.adobe.com?akamaiLocale=us',
-      //tags: '@dme-accessing-assets @regression @login @circleCi',
+      // tags: '@dme-accessing-assets @regression @login @circleCi',
       data: {
         partnerLevel: 'cpp-platinum-china:',
         assetURL: 'https://partners.stage.adobe.com/channelpartnerassets/assets/public/public_1/MAPC_public_stage.pdf',

@@ -103,7 +103,7 @@ export default {
       name: '@login-accessing-public-page-and-restricted-home-with-non-member-user-logged-in-to-adobe',
       path: 'https://partners.stage.adobe.com/channelpartners/?georouting=off&martech=off',
       baseURL: 'http://www.stage.adobe.com?akamaiLocale=us',
-      //tags: '@dme-signin @regression @login @circleCi',
+      // tags: '@dme-signin @regression @login @circleCi',
       data: {
         partnerLevel: 'dxp-platinum:',
         expectedPublicURL: 'https://partners.stage.adobe.com/channelpartners/',
