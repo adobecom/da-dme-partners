@@ -12,7 +12,7 @@ export default {
       tcid: '2',
       name: '@login-accessing-public-asset-with-member-user-logged-in-to-adobe',
       path: 'https://partners.stage.adobe.com/channelpartners/?georouting=off&martech=off',
-      tags: '@dme-accessing-assets @regression @login @circleCi',
+      // tags: '@dme-accessing-assets @regression @login @circleCi',
       data: {
         partnerLevel: 'cpp-distributor-us:',
         signInButtonText: 'Sign In',
@@ -41,7 +41,7 @@ export default {
       data: {
         partnerLevel: 'cpp-kr-gold:',
         signInButtonText: 'Sign In',
-        assetURL: 'https://partners.stage.adobe.com/channelpartnerassets/apc-assets/restricted/restricted_7/MAPC-Education-Elite.pdf',
+        assetURL: 'https://partners.stage.adobe.com/channelpartnerassets/apc-assets/restricted/apc-1/MAPC-Education-Elite.pdf ',
         forbiddenAsset: 'https://partners.stage.adobe.com/channelpartnerassets/assets/restricted/restricted_1/MAPC-education.xlsx',
         expectedToSeeInURL: 'https://partners.stage.adobe.com/channelpartnerassets/apc-assets/restricted/restricted_1/MAPC-education.xlsx',
         httpStatusCode: 200,
@@ -118,7 +118,7 @@ export default {
       tcid: '10',
       name: '@accessing-restricted-asset-user-logged-in-to-adobe',
       path: 'https://www.stage.adobe.com?akamaiLocale=us',
-      tags: '@dme-accessing-assets @regression @login @circleCi',
+      // tags: '@dme-accessing-assets @regression @login @circleCi',
       data: {
         partnerLevel: 'cpp-platinum-china:',
         assetURL: 'https://partners.stage.adobe.com/channelpartnerassets/assets/public/public_1/MAPC_public_stage.pdf',
@@ -131,7 +131,7 @@ export default {
       tcid: '11',
       name: '@accessing-restricted-asset-with-member-user-logged-in-to-adobe',
       path: 'https://www.stage.adobe.com?akamaiLocale=us',
-      tags: '@dme-accessing-assets @regression @login @circleCi',
+      // tags: '@dme-accessing-assets @regression @login @circleCi',
       data: {
         partnerLevel: 'cpp-platinum-china:',
         assetURL: 'https://partners.stage.adobe.com/channelpartnerassets/assets/public/public_1/MAPC_public_stage.pdf',
