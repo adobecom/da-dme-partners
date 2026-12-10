@@ -13,9 +13,6 @@ test.describe('Validate profile dropdown', () => {
   test.beforeEach(async ({ page, browserName, baseURL, context }) => {
     profileDropdownPage = new ProfileDropdownPage(page);
     signInPage = new SignInPage(page);
-    page.on('console', (msg) => {
-      console.log(`${msg.type()}: ${msg.text()}`, msg.type() === 'error' ? msg.location().url : null);
-    });
     if (!baseURL.includes('partners.stage.adobe.com')) {
       await context.setExtraHTTPHeaders({ authorization: `token ${process.env.MILO_AEM_API_KEY}` });
     }
@@ -64,7 +61,10 @@ test.describe('Validate profile dropdown', () => {
         page.context().waitForEvent('page'),
         await profileDropdownPage.getAccountManagementByText('Open account management').click(),
       ]);
-      await accountManagementTab.waitForLoadState('domcontentloaded');
+      await accountManagementTab.waitForURL(
+        (url) => url.href.includes(data.accountManagementURL),
+        { waitUntil: 'commit', timeout: 30000 },
+      );
       await expect(accountManagementTab.url()).toContain(`${data.accountManagementURL}`);
     });
 
@@ -135,7 +135,10 @@ test.describe('Validate profile dropdown', () => {
           page.context().waitForEvent('page'),
           await profileDropdownPage.getAccountManagementByText('Open account management').click(),
         ]);
-        await accountManagementTab.waitForLoadState('domcontentloaded');
+        await accountManagementTab.waitForURL(
+          (url) => url.href.includes(feature.data.accountManagementURL),
+          { waitUntil: 'commit', timeout: 30000 },
+        );
         await expect(accountManagementTab.url()).toContain(`${feature.data.accountManagementURL}`);
       });
 
@@ -144,7 +147,10 @@ test.describe('Validate profile dropdown', () => {
           page.context().waitForEvent('page'),
           await profileDropdownPage.clickRenewNowButton(feature.data.type),
         ]);
-        await renewalTab.waitForLoadState('domcontentloaded');
+        await renewalTab.waitForURL(
+          (url) => url.href.includes(feature.data.renewNowURL),
+          { waitUntil: 'commit', timeout: 30000 },
+        );
         await expect(renewalTab.url()).toContain(`${feature.data.renewNowURL}`);
       });
 
@@ -209,13 +215,16 @@ test.describe('Validate profile dropdown', () => {
         page.context().waitForEvent('page'),
         await profileDropdownPage.getAccountManagementByText('打开账户管理').click(),
       ]);
-      await accountManagementTab.waitForLoadState('domcontentloaded');
+      await accountManagementTab.waitForURL(
+        (url) => url.href.includes(data.accountManagementURL),
+        { waitUntil: 'commit', timeout: 30000 },
+      );
       await expect(accountManagementTab.url()).toContain(`${data.accountManagementURL}`);
       await accountManagementTab.close();
     });
 
     await test.step('Logout', async () => {
-      await profileDropdownPage.getLogoutByText('注销').click();
+      await profileDropdownPage.getLogoutByText('sign out').click();
       const pages = await page.context().pages();
       await page.waitForLoadState('domcontentloaded');
       await expect(pages[0].url())
@@ -257,7 +266,10 @@ test.describe('Validate profile dropdown', () => {
         page.context().waitForEvent('page'),
         await profileDropdownPage.getAccountManagementByText('Open account management').click(),
       ]);
-      await accountManagementTab.waitForLoadState('domcontentloaded');
+      await accountManagementTab.waitForURL(
+        (url) => url.href.includes(data.accountManagementURL),
+        { waitUntil: 'commit', timeout: 30000 },
+      );
       await expect(accountManagementTab.url()).toContain(`${data.accountManagementURL}`);
     });
 
