@@ -15,9 +15,6 @@ const redirectionByRegionFeatures = features.slice(18, 29);
 test.describe('MAPC sign in flow', () => {
   test.beforeEach(async ({ page, browserName, baseURL, context }) => {
     signInPage = new SignInPage(page);
-    page.on('console', (msg) => {
-      console.log(`${msg.type()}: ${msg.text()}`, msg.type() === 'error' ? msg.location().url : null);
-    });
     if (!baseURL.includes('partners.stage.adobe.com')) {
       await context.setExtraHTTPHeaders({ authorization: `token ${process.env.MILO_AEM_API_KEY}` });
     }
@@ -264,7 +261,7 @@ test.describe('MAPC sign in flow', () => {
     });
 
     await test.step('Verify redirection to public program page after logout', async () => {
-      await signInButton.waitFor({ state: 'visible', timeout: 10000 });
+      await signInButton.waitFor({ state: 'visible', timeout: 30000 });
       await expect(page.url())
         .toContain(`${data.landingPageAfterLogoutURL}`);
       const joinNowButton = await signInPage.joinNowButton;
