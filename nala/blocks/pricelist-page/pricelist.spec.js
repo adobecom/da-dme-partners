@@ -39,7 +39,7 @@ export default {
         partnerLevel: 'cpp-distributor-all:',
         signInButtonInternationalText: 'Sign In',
         keyword: 'Korea',
-        asiaPacificKorea: 'Korea',
+        asiaPacificKorea: 'Asia Pacific,Korea',
         asiaChina: 'China',
         tlp5CommercialCheckBox: 'TLP 5 Commercial',
         europeEastCheckBox: 'Europe East',
