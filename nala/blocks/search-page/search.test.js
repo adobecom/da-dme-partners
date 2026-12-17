@@ -147,9 +147,13 @@ test.describe('Search Page validation', () => {
 
     await test.step('Search Page pagination test', async () => {
       await searchTest.clearAll();
-      await page.waitForLoadState('domcontentloaded');
-      const number = await searchTest.checkNumberOfAssets();
-      expect(number).toBeGreaterThan(4);
+      await expect.poll(
+        () => searchTest.checkNumberOfAssets(),
+        {
+          message: 'Asset count should exceed 4 after clearing filters',
+          timeout: 30000,
+        },
+      ).toBeGreaterThan(4);
 
       const firstPageTitle = await searchTest.getFirstCardTitle();
 
@@ -217,10 +221,13 @@ test.describe('Search Page validation', () => {
 
     await test.step('Clear seach keyword test', async () => {
       await searchTest.clearAll();
-      await page.waitForLoadState('domcontentloaded');
-      await page.locator('.search-card:visible').first().waitFor({ state: 'visible' });
-      const number = await searchTest.checkNumberOfAssets();
-      expect(number).toBeGreaterThan(4);
+      await expect.poll(
+        () => searchTest.checkNumberOfAssets(),
+        {
+          message: 'Asset count should exceed 4 after clearing filters',
+          timeout: 30000,
+        },
+      ).toBeGreaterThan(4);
     });
   });
 

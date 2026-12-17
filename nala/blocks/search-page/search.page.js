@@ -31,6 +31,7 @@ export default class SearchTest {
     this.filterButton = page.getByRole('button', { name: 'Filters' });
     this.filterModal = page.locator('.filter-wrapper-mobile expanded');
     this.cardTags = page.locator('.search-card .card-tags-wrapper .card-tag');
+    this.searchCard = page.locator('.search-card');
   }
 
   async cardTitle(text) {
