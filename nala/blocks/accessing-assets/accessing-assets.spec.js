@@ -41,7 +41,7 @@ export default {
       data: {
         partnerLevel: 'cpp-kr-gold:',
         signInButtonText: 'Sign In',
-        assetURL: 'https://partners.stage.adobe.com/channelpartnerassets/apc-assets/restricted/restricted_7/MAPC-Education-Elite.pdf',
+        assetURL: 'https://partners.stage.adobe.com/channelpartnerassets/apc-assets/restricted/apc-1/MAPC-Education-Elite.pdf ',
         forbiddenAsset: 'https://partners.stage.adobe.com/channelpartnerassets/assets/restricted/restricted_1/MAPC-education.xlsx',
         expectedToSeeInURL: 'https://partners.stage.adobe.com/channelpartnerassets/apc-assets/restricted/restricted_1/MAPC-education.xlsx',
         httpStatusCode: 200,
