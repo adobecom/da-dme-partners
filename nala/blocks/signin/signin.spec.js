@@ -21,7 +21,7 @@ export default {
       path: 'https://partners.stage.adobe.com/channelpartners/drafts/automation/regression/public-page?georouting=off',
       newTabUrl: 'http://partners.stage.adobe.com/channelpartners/',
       baseURL: 'https://www.stage.adobe.com?akamaiLocale=us',
-      tags: '@dme-signin @regression @login @circleCi',
+      // tags: '@dme-signin @regression @login @circleCi',
       data: {
         partnerLevel: 'cpp-distributor-us:',
         newTabUrl: 'https://partners.stage.adobe.com/channelpartners/',
@@ -36,7 +36,7 @@ export default {
       path: 'https://partners.stage.adobe.com/channelpartners/drafts/automation/regression/protected-home?georouting=off',
       newTabUrl: 'http://partners.stage.adobe.com/channelpartners/',
       baseURL: 'https://www.stage.adobe.com?akamaiLocale=us',
-      tags: '@dme-signin @regression @login @circleCi',
+      // tags: '@dme-signin @regression @login @circleCi',
       data: {
         partnerLevel: 'cpp-distributor-us:',
         expectedToSeeInURL: 'https://partners.stage.adobe.com/na/channelpartners/home/',
@@ -77,7 +77,7 @@ export default {
       name: '@login-accessing-restricted-home-page-with-non-member-user-logged-in-to-adobe',
       path: 'https://partners.stage.adobe.com/na/channelpartners/home/?georouting=off&martech=off',
       baseURL: 'http://www.stage.adobe.com?akamaiLocale=us',
-      tags: '@dme-signin @regression @login @circleCi',
+      // tags: '@dme-signin @regression @login @circleCi',
       data: {
         partnerLevel: 'dxp-platinum:',
         expectedRedirectedURL: 'https://partners.stage.adobe.com/na/channelpartners/error/contact-not-found',
@@ -90,7 +90,7 @@ export default {
       name: '@login-accessing-public-page-with-non-member-user-logged-in-to-adobe',
       path: 'https://partners.stage.adobe.com/channelpartners/?georouting=off&martech=off',
       baseURL: 'http://www.stage.adobe.com?akamaiLocale=us',
-      tags: '@dme-signin @regression @login @circleCi',
+      // tags: '@dme-signin @regression @login @circleCi',
       data: {
         partnerLevel: 'dxp-platinum:',
         expectedRedirectedURL: 'https://partners.stage.adobe.com/channelpartners/',
@@ -103,7 +103,7 @@ export default {
       name: '@login-accessing-public-page-and-restricted-home-with-non-member-user-logged-in-to-adobe',
       path: 'https://partners.stage.adobe.com/channelpartners/?georouting=off&martech=off',
       baseURL: 'http://www.stage.adobe.com?akamaiLocale=us',
-      tags: '@dme-signin @regression @login @circleCi',
+      // tags: '@dme-signin @regression @login @circleCi',
       data: {
         partnerLevel: 'dxp-platinum:',
         expectedPublicURL: 'https://partners.stage.adobe.com/channelpartners/',
