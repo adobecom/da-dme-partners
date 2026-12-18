@@ -9,6 +9,7 @@ let signInSearchTest;
 const { features } = SearchSpec;
 const localesAssetValidationFiveAssets = features.slice(3, 6);
 const localesAssetValidationFourAssets = features.slice(6, 8);
+const prpNewRegionsAssets = features.slice(18, 22);
 
 test.describe('Search Page validation', () => {
   test.beforeEach(async ({ page, browserName, baseURL, context }) => {
@@ -568,6 +569,35 @@ test.describe('Search Page validation', () => {
     await test.step('Open search card and verify PRP tag is not present', async () => {
       await searchTest.openCard(data.assetTitle);
       await searchTest.checkPrpTagNotPresent(data.assetTitle, data.prpTag);
+    });
+  });
+
+  prpNewRegionsAssets.forEach((feature) => {
+    test(`${feature.name}, ${feature.tags}`, async ({ page }) => {
+      const { data, path } = feature;
+
+      await test.step('Go to PRP collection page and sign in', async () => {
+        await page.goto(path);
+        await page.waitForLoadState('domcontentloaded');
+        await searchTest.profile.click();
+        await signInSearchTest.signIn(page, data.partnerLevel);
+        await searchTest.profile.waitFor({ state: 'visible', timeout: 20000 });
+        await searchTest.cardWrapper.first().waitFor({ state: 'visible', timeout: 40000 });
+      });
+
+      await test.step(`Verify "${data.assetTitle}" is present in the PRP collection`, async () => {
+        await searchTest.checkCardTitle(data.assetTitle);
+      });
+
+      await test.step('Go to search page', async () => {
+        await page.goto(data.searchPagePath);
+        await page.waitForLoadState('domcontentloaded');
+        await searchTest.searchCard.first().waitFor({ state: 'visible', timeout: 40000 });
+      });
+
+      await test.step(`Verify "${data.assetTitle}" is present on the search page`, async () => {
+        await searchTest.checkCardTitle(data.assetTitle);
+      });
     });
   });
 });

@@ -32,6 +32,8 @@ export default class SearchTest {
     this.filterModal = page.locator('.filter-wrapper-mobile expanded');
     this.cardTags = page.locator('.search-card .card-tags-wrapper .card-tag');
     this.searchCard = page.locator('.search-card');
+    this.profile = page.locator('.feds-profile');
+    this.cardWrapper = page.locator('.card-wrapper');
   }
 
   async cardTitle(text) {
