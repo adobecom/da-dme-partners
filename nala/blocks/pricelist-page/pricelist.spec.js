@@ -152,5 +152,61 @@ export default {
         regionFilter: 'Region',
       },
     },
+    {
+      tcid: '13',
+      name: '@pricelist-validation-distr-korea-apac-user',
+      path: '/na/channelpartners/?georouting=off&martech=off',
+      pricelistsPath: '/channelpartners/home/pricelists/',
+      tags: '@dme-pricelists @regression @circleCi',
+      data: {
+        partnerLevel: 'cpp-distr-korea-apac:',
+        expectedRegion: 'Asia Pacific, Korea',
+      },
+    },
+    {
+      tcid: '14',
+      name: '@pricelist-validation-distr-turkiye-eureast-user',
+      path: '/na/channelpartners/?georouting=off&martech=off',
+      pricelistsPath: '/channelpartners/home/pricelists/',
+      tags: '@dme-pricelists @regression @circleCi',
+      data: {
+        partnerLevel: 'cpp-distr-turkiye-eureast:',
+        expectedRegion: 'Europe East',
+      },
+    },
+    {
+      tcid: '15',
+      name: '@pricelist-validation-distr-brazil-latam-user',
+      path: '/na/channelpartners/?georouting=off&martech=off',
+      pricelistsPath: '/channelpartners/home/pricelists/',
+      tags: '@dme-pricelists @regression @circleCi',
+      data: {
+        partnerLevel: 'cpp-distr-brazil-latam:',
+        expectedRegion: 'Latin America',
+      },
+    },
+    {
+      tcid: '16',
+      name: '@pricelist-validation-distr-india-apac-user',
+      path: '/na/channelpartners/?georouting=off&martech=off',
+      pricelistsPath: '/channelpartners/home/pricelists/',
+      tags: '@dme-pricelists @regression @circleCi',
+      data: {
+        partnerLevel: 'cpp-distr-india-apac:',
+        expectedRegion: 'Asia Pacific, Korea',
+      },
+    },
+    {
+      tcid: '17',
+      name: '@pricelist-validation-results-summary-filters-and-end-user-toggle',
+      path: '/na/channelpartners/?georouting=off&martech=off',
+      pricelistsPath: '/na/channelpartners/home/pricelists/',
+      tags: '@dme-pricelists @regression @circleCi',
+      data: {
+        partnerLevel: 'cpp-plat-reseller-us:',
+        monthFilter: 'Month',
+        buyingProgramTypesFilter: 'Buying program types',
+      },
+    },
   ],
 };
