@@ -299,5 +299,49 @@ export default {
         prpTag: 'PRP',
       },
     },
+    {
+      tcid: '19',
+      name: '@prp-new-regions-korea-assets-present',
+      path: '/kr/channelpartners/drafts/automation/regression/prp-collections/prp-collection-new-regions?georouting=off&martech=off',
+      tags: '@dme-search @regression @circleCi',
+      data: {
+        partnerLevel: 'cpp-distr-korea-apac:',
+        searchPagePath: '/kr/channelpartners/home/search/?term=mapcprpassetsnewregions',
+        assetTitle: 'MAPC New Regions PRP Korea',
+      },
+    },
+    {
+      tcid: '20',
+      name: '@prp-new-regions-turkey-assets-present',
+      path: '/emea/channelpartners/drafts/automation/regression/prp-collections/prp-collection-new-regions?georouting=off&martech=off',
+      tags: '@dme-search @regression @circleCi',
+      data: {
+        partnerLevel: 'cpp-distr-turkiye-eureast:',
+        searchPagePath: '/emea/channelpartners/home/search/?term=mapcprpassetsnewregions',
+        assetTitle: 'MAPC New Regions PRP Turkey',
+      },
+    },
+    {
+      tcid: '21',
+      name: '@prp-new-regions-brazil-assets-present',
+      path: '/latam/channelpartners/drafts/automation/regression/prp-collections/prp-collection-new-regions?georouting=off&martech=off',
+      tags: '@dme-search @regression @circleCi',
+      data: {
+        partnerLevel: 'cpp-distr-brazil-latam:',
+        searchPagePath: '/latam/channelpartners/home/search/?term=mapcprpassetsnewregions',
+        assetTitle: 'MAPC New Regions PRP Brazil',
+      },
+    },
+    {
+      tcid: '22',
+      name: '@prp-new-regions-india-assets-present',
+      path: '/apac/channelpartners/drafts/automation/regression/prp-collections/prp-collection-new-regions?georouting=off&martech=off',
+      tags: '@dme-search @regression @circleCi',
+      data: {
+        partnerLevel: 'cpp-distr-india-apac:',
+        searchPagePath: '/apac/channelpartners/home/search/?term=mapcprpassetsnewregions',
+        assetTitle: 'MAPC New Regions PRP India',
+      },
+    },
   ],
 };
