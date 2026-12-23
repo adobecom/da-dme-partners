@@ -64,8 +64,13 @@ const JobStates = Object.freeze({
   STOPPED: 'stopped',
 });
 
-async function fetchJob(path) {
+async function fetchJob(path, retries = 5) {
   const res = await fetch(`${jobURL}${path}`);
+  const isTransient = res.status === 429 || res.status >= 500;
+  if (isTransient && retries > 0) {
+    await wait(2000);
+    return fetchJob(path, retries - 1);
+  }
   if (!res.ok) {
     throw new Error(res.headers.get('X-Error') || `Job request failed with status ${res.status}`);
   }

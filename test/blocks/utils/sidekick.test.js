@@ -165,6 +165,46 @@ describe('Sidekick actions', () => {
       const result = await runAction('previewtoallsites');
       expect(result.variant).to.equal('negative');
       expect(result.text).to.equal('Unexpected error: [admin] not authenticated');
+      expect(fetchStub.args.filter(([url]) => url === jobUrl).length).to.equal(1);
+    });
+
+    describe('transient job request failures', () => {
+      beforeEach(() => {
+        const { setTimeout } = window;
+        sinon.stub(window, 'setTimeout').callsFake((fn) => setTimeout(fn, 0));
+      });
+
+      [
+        { request: 'polling', path: '', body: '{}', status: 429 },
+        { request: 'polling', path: '', body: '', status: 503 },
+        { request: 'details', path: '/details', body: '{}', status: 429 },
+        { request: 'details', path: '/details', body: '', status: 503 },
+      ].forEach(({ request, path, body, status }) => {
+        it(`recovers from a ${status} with body "${body}" on job ${request}`, async () => {
+          const url = `${jobUrl}${path}`;
+          const succeed = responses[url];
+          responses[url] = () => {
+            responses[url] = succeed;
+            return new Response(body, { status });
+          };
+          const result = await runAction('previewtoallsites');
+          expect(result.variant).to.equal('positive');
+          expect(result.text).to.include('https://main--da-dme-partners--adobecom.aem.page/page');
+        });
+      });
+
+      it('reports the error once retries are exhausted', async () => {
+        sinon.stub(console, 'error');
+        let calls = 0;
+        responses[jobUrl] = () => {
+          calls += 1;
+          return new Response('{}', { status: 429 });
+        };
+        const result = await runAction('previewtoallsites');
+        expect(calls).to.equal(6);
+        expect(result.variant).to.equal('negative');
+        expect(result.text).to.equal('Unexpected error: Job request failed with status 429');
+      });
     });
   });
 });
