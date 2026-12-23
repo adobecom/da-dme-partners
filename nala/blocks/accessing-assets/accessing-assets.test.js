@@ -139,7 +139,7 @@ test.describe('Validate popups', () => {
 
       const promise = new Promise((resolve) => {
         page.on('response', (response) => {
-          if (response.url().includes(`${data.assetURL}`) && response.status() === data.httpStatusCode) {
+          if (response.url().includes(data.assetURL.trim()) && response.status() === data.httpStatusCode) {
             resolve(true);
           }
         });
