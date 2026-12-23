@@ -4,7 +4,7 @@ import { getConfig, sidekickListener } from '../../../edsdme/blocks/utils/utils.
 
 const locales = { '': {}, apac: {}, na: {}, latam: {} };
 
-describe('Sidekick CaaS unpublishing', () => {
+describe('Sidekick actions', () => {
   let fetchStub;
   let handlers;
   let originalIMS;
@@ -42,9 +42,12 @@ describe('Sidekick CaaS unpublishing', () => {
 
   const runAction = async (event) => {
     const pending = handlers[`custom:${event}`]();
-    await new Promise((resolve) => { window.setTimeout(resolve, 0); });
-    const toasts = document.querySelectorAll('sp-toast');
-    const result = toasts[toasts.length - 1];
+    let result;
+    do {
+      // eslint-disable-next-line no-await-in-loop
+      await new Promise((resolve) => { window.setTimeout(resolve, 0); });
+      result = [...document.querySelectorAll('sp-toast')].pop();
+    } while (result.textContent.startsWith('Starting the'));
     const outcome = { text: result.textContent, variant: result.variant };
     result.dispatchEvent(new Event('close'));
     await pending;
@@ -113,5 +116,55 @@ describe('Sidekick CaaS unpublishing', () => {
     expect(fetchStub.called).to.equal(false);
     expect(document.querySelector('sp-toast').textContent).to.include('not logged in');
     clock.restore();
+  });
+
+  describe('preview to all sites', () => {
+    const jobUrl = 'https://admin.hlx.page/job/adobecom/da-dme-partners/main/preview/job-1';
+    let responses;
+
+    beforeEach(() => {
+      responses = {
+        'https://admin.hlx.page/preview/adobecom/da-dme-partners/main/*': () => Response.json({ job: { topic: 'preview', name: 'job-1' } }, { status: 202 }),
+        [jobUrl]: () => Response.json({ state: 'stopped' }),
+        [`${jobUrl}/details`]: () => Response.json({
+          data: {
+            resources: [
+              { path: '/page', status: 200 },
+              { path: '/apac/page', status: 304 },
+              { path: '/na/page', status: 404 },
+            ],
+          },
+        }),
+      };
+      fetchStub.callsFake(async (url) => {
+        if (!responses[url]) throw new Error(`Unexpected request: ${url}`);
+        return responses[url]();
+      });
+    });
+
+    it('lists the previewed pages from the job details', async () => {
+      const result = await runAction('previewtoallsites');
+      expect(result.text).to.include('Preview Successful');
+      expect(result.text).to.include('https://main--da-dme-partners--adobecom.aem.page/page');
+      expect(result.text).to.include('https://main--da-dme-partners--adobecom.aem.page/apac/page');
+      expect(result.text).to.not.include('/na/page');
+      expect(result.variant).to.equal('positive');
+    });
+
+    it('reports the status when job details return a non-JSON error page', async () => {
+      sinon.stub(console, 'error');
+      responses[`${jobUrl}/details`] = () => new Response('<?xml version="1.0"?>', { status: 400 });
+      const result = await runAction('previewtoallsites');
+      expect(result.variant).to.equal('negative');
+      expect(result.text).to.equal('Unexpected error: Job request failed with status 400');
+    });
+
+    it('reports the X-Error header when job polling fails', async () => {
+      sinon.stub(console, 'error');
+      responses[jobUrl] = () => new Response('', { status: 401, headers: { 'X-Error': '[admin] not authenticated' } });
+      const result = await runAction('previewtoallsites');
+      expect(result.variant).to.equal('negative');
+      expect(result.text).to.equal('Unexpected error: [admin] not authenticated');
+    });
   });
 });
