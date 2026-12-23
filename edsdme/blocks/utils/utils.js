@@ -64,10 +64,16 @@ const JobStates = Object.freeze({
   STOPPED: 'stopped',
 });
 
+async function fetchJob(path) {
+  const res = await fetch(`${jobURL}${path}`);
+  if (!res.ok) {
+    throw new Error(res.headers.get('X-Error') || `Job request failed with status ${res.status}`);
+  }
+  return res.json();
+}
+
 async function getJobStatusDetails(topic, jobName) {
-  const url = `${jobURL}/${topic}/${jobName}/details`;
-  const jobRes = await fetch(url);
-  const jsonRes = await jobRes.json();
+  const jsonRes = await fetchJob(`${topic}/${jobName}/details`);
   const previewed = jsonRes?.data?.resources?.filter(
     (res) => res?.status === 200 || res?.status === 304,
   ) || [];
@@ -80,11 +86,7 @@ async function adminApiResponse(response, preview = false) {
   const responseJson = await response.json();
   const { topic: jobTopic, name: jobName } = responseJson?.job || {};
   await poll(
-    async () => {
-      const res = await fetch(`${jobURL}${jobTopic}/${jobName}`);
-      // eslint-disable-next-line no-return-await
-      return await res.json();
-    },
+    () => fetchJob(`${jobTopic}/${jobName}`),
     (result) => result.state === JobStates.STOPPED,
     2000,
     120,
