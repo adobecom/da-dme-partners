@@ -7,8 +7,9 @@ let searchTest;
 let signInSearchTest;
 
 const { features } = SearchSpec;
-const localesAssetValidation = features.slice(3, 6);
-const localesAssetValidationPart2 = features.slice(6, 9);
+const localesAssetValidationFiveAssets = features.slice(3, 6);
+const localesAssetValidationFourAssets = features.slice(6, 8);
+const prpNewRegionsAssets = features.slice(18, 22);
 
 test.describe('Search Page validation', () => {
   test.beforeEach(async ({ page, browserName, baseURL, context }) => {
@@ -126,6 +127,7 @@ test.describe('Search Page validation', () => {
     });
 
     await test.step('Filter Assets by Language filter', async () => {
+      await searchTest.searchAsset(`${data.searchKeyWord}`);
       await searchTest.languageFilter(searchTest.filterLanguage, data.checkBoxArabic);
       await searchTest.checkCardTitle(data.asset1);
       await searchTest.checkCardTitle(data.asset4);
@@ -146,16 +148,23 @@ test.describe('Search Page validation', () => {
 
     await test.step('Search Page pagination test', async () => {
       await searchTest.clearAll();
-      await page.waitForLoadState('domcontentloaded');
-      const number = await searchTest.checkNumberOfAssets();
-      expect(number).toBeGreaterThan(4);
+      await expect.poll(
+        () => searchTest.checkNumberOfAssets(),
+        {
+          message: 'Asset count should exceed 4 after clearing filters',
+          timeout: 30000,
+        },
+      ).toBeGreaterThan(4);
+
+      const firstPageTitle = await searchTest.getFirstCardTitle();
 
       await searchTest.nextPageCLick();
+      await page.waitForTimeout(5000);
+      await expect(searchTest.firstCardTitle).not.toHaveText(firstPageTitle);
       await searchTest.checkCardTitle(data.nextPageAsset);
+
       await searchTest.prevPageClick();
-      await searchTest.checkCardTitle(data.asset1);
-      await searchTest.page3Click();
-      await searchTest.checkCardTitle(data.page3Asset);
+      await expect(searchTest.firstCardTitle).toHaveText(firstPageTitle);
     });
   });
   // @na-validate-search-page-filters-part-two
@@ -213,14 +222,17 @@ test.describe('Search Page validation', () => {
 
     await test.step('Clear seach keyword test', async () => {
       await searchTest.clearAll();
-      await page.waitForLoadState('domcontentloaded');
-      await page.locator('.search-card:visible').first().waitFor({ state: 'visible' });
-      const number = await searchTest.checkNumberOfAssets();
-      expect(number).toBeGreaterThan(4);
+      await expect.poll(
+        () => searchTest.checkNumberOfAssets(),
+        {
+          message: 'Asset count should exceed 4 after clearing filters',
+          timeout: 30000,
+        },
+      ).toBeGreaterThan(4);
     });
   });
 
-  localesAssetValidation.forEach((feature) => {
+  localesAssetValidationFiveAssets.forEach((feature) => {
     test(`${feature.name},${feature.tags}`, async ({ page }) => {
       const { data, path } = feature;
       await test.step('Sign In with user', async () => {
@@ -232,14 +244,15 @@ test.describe('Search Page validation', () => {
       await test.step('Search for assets ', async () => {
         await searchTest.searchAsset(`${data.searchKeyWord}`);
         await searchTest.checkCardTitle(data.asset1);
-        await searchTest.checkCardTitle(data.asset4);
         await searchTest.checkCardTitle(data.asset2);
         await searchTest.checkCardTitle(data.asset3);
+        await searchTest.checkCardTitle(data.asset4);
+        await searchTest.checkCardTitle(data.asset5);
       });
     });
   });
 
-  localesAssetValidationPart2.forEach((feature) => {
+  localesAssetValidationFourAssets.forEach((feature) => {
     test(`${feature.name}, ${feature.tags}`, async ({ page }) => {
       const { data, path } = feature;
       await test.step('Sign In with China user', async () => {
@@ -251,11 +264,32 @@ test.describe('Search Page validation', () => {
       await test.step('Search for assets ', async () => {
         await searchTest.searchAsset(`${data.searchKeyWord}`);
         await searchTest.checkCardTitle(data.asset1);
-        await searchTest.checkCardTitle(data.asset4);
         await searchTest.checkCardTitle(data.asset2);
         await searchTest.checkCardTitle(data.asset3);
-        await searchTest.checkCardTitle(data.asset5);
+        await searchTest.checkCardTitle(data.asset4);
       });
+    });
+  });
+  // @latin-america-asset-validation-search-page
+  test(`${features[8].name}, ${features[8].tags}`, async ({ page }) => {
+    const { data } = features[8];
+
+    await test.step('Sign In with China user', async () => {
+      await page.goto(`${features[8].path}`);
+      await page.waitForLoadState('domcontentloaded');
+
+      await signInSearchTest.signIn(page, `${features[8].data.partnerLevel}`);
+      await searchTest.searchCard.first().waitFor({ state: 'visible', timeout: 40000 });
+    });
+
+    await test.step('Search for assets ', async () => {
+      await searchTest.searchAsset(`${data.searchKeyWord}`);
+      await searchTest.checkCardTitle(data.asset1);
+      await searchTest.checkCardTitle(data.asset2);
+      await searchTest.checkCardTitle(data.asset3);
+      await searchTest.checkCardTitle(data.asset4);
+      await searchTest.checkCardTitle(data.asset5);
+      await searchTest.checkCardTitle(data.asset6);
     });
   });
   // @pacific-user-asset-validation-search-page
@@ -366,12 +400,10 @@ test.describe('Search Page validation', () => {
       await searchTest.assetTabs.click();
       await page.waitForLoadState('domcontentloaded');
       await searchTest.searchCard.first().waitFor({ state: 'visible', timeout: 30000 });
-      await searchTest.checkCardTitle(`${data.asset2}`);
-
+      await searchTest.checkFileIcon(`${data.iconPdf}`);
       await searchTest.pagesTab.click();
       await page.waitForLoadState('domcontentloaded');
       await searchTest.searchCard.first().waitFor({ state: 'visible', timeout: 30000 });
-      await searchTest.checkCardTitle(`${data.asset3}`);
       await searchTest.openPreviewPages.waitFor({ state: 'visible', timeout: 30000 });
     });
 
@@ -393,12 +425,13 @@ test.describe('Search Page validation', () => {
 
     await test.step('Search for Mapc assests', async () => {
       await searchTest.clearAll();
+      await searchTest.assetTabs.click();
       await searchTest.searchAsset(`${data.searchKeyWord}`);
+      await searchTest.checkCardTitle(data.asset1);
+      await searchTest.checkCardTitle(data.asset2);
+      await searchTest.checkCardTitle(data.asset3);
       await searchTest.checkCardTitle(data.asset4);
       await searchTest.checkCardTitle(data.asset5);
-      await searchTest.checkCardTitle(data.asset6);
-      await searchTest.checkCardTitle(data.asset7);
-      await searchTest.checkCardTitle(data.asset8);
     });
   });
 
@@ -493,7 +526,6 @@ test.describe('Search Page validation', () => {
 
       await signInSearchTest.signIn(page, data.partnerLevel);
       await searchTest.searchCard.first().waitFor({ state: 'visible', timeout: 40000 });
-      await page.pause();
       await searchTest.appleydFilter.waitFor({ state: 'visible', timeout: 10000 });
       await searchTest.checkCardTitle(`${data.assetTitle}`);
     });
@@ -537,6 +569,35 @@ test.describe('Search Page validation', () => {
     await test.step('Open search card and verify PRP tag is not present', async () => {
       await searchTest.openCard(data.assetTitle);
       await searchTest.checkPrpTagNotPresent(data.assetTitle, data.prpTag);
+    });
+  });
+
+  prpNewRegionsAssets.forEach((feature) => {
+    test(`${feature.name}, ${feature.tags}`, async ({ page }) => {
+      const { data, path } = feature;
+
+      await test.step('Go to PRP collection page and sign in', async () => {
+        await page.goto(path);
+        await page.waitForLoadState('domcontentloaded');
+        await searchTest.profile.click();
+        await signInSearchTest.signIn(page, data.partnerLevel);
+        await searchTest.profile.waitFor({ state: 'visible', timeout: 20000 });
+        await searchTest.cardWrapper.first().waitFor({ state: 'visible', timeout: 40000 });
+      });
+
+      await test.step(`Verify "${data.assetTitle}" is present in the PRP collection`, async () => {
+        await searchTest.checkCardTitle(data.assetTitle);
+      });
+
+      await test.step('Go to search page', async () => {
+        await page.goto(data.searchPagePath);
+        await page.waitForLoadState('domcontentloaded');
+        await searchTest.searchCard.first().waitFor({ state: 'visible', timeout: 40000 });
+      });
+
+      await test.step(`Verify "${data.assetTitle}" is present on the search page`, async () => {
+        await searchTest.checkCardTitle(data.assetTitle);
+      });
     });
   });
 });

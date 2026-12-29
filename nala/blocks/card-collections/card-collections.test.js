@@ -490,7 +490,10 @@ test.describe('PRP Collection validation', () => {
         page.context().waitForEvent('page'),
         prpCollectionPage.cardOpenBtn(data.card2).click(),
       ]);
-      await newPage.waitForLoadState();
+      await newPage.waitForURL(
+        (url) => url.href.includes(data.openBtnUrl),
+        { waitUntil: 'commit', timeout: 30000 },
+      );
       await expect(newPage.url()).toContain(data.openBtnUrl);
     });
   });
@@ -516,7 +519,10 @@ test.describe('PRP Collection validation', () => {
         page.context().waitForEvent('page'),
         prpCollectionPage.cardOpenBtn(data.card2).click(),
       ]);
-      await newPage.waitForLoadState();
+      await newPage.waitForURL(
+        (url) => url.href.includes(data.openBtnUrl),
+        { waitUntil: 'commit', timeout: 30000 },
+      );
       await expect(newPage.url()).toContain(data.openBtnUrl);
       await newPage.close();
     });
@@ -598,7 +604,10 @@ test.describe('PRP Collection validation', () => {
         page.context().waitForEvent('page'),
         prpCollectionPage.cardOpenBtn(data.card2).click(),
       ]);
-      await newPage.waitForLoadState();
+      await newPage.waitForURL(
+        (url) => url.href.includes(data.openBtnUrl),
+        { waitUntil: 'commit', timeout: 30000 },
+      );
       await expect(newPage.url()).toContain(data.openBtnUrl);
       await newPage.close();
     });

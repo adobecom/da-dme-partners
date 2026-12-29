@@ -23,6 +23,7 @@ export default class SearchTest {
     this.pagesTab = page.getByLabel('Pages');
     this.openPreviewPages = page.locator('search-card').filter({ hasText: 'Adobe Partner Connection Programme' }).locator('.card-btn').nth(1);
     this.searchCard = page.locator('.search-card');
+    this.firstCardTitle = page.locator('.search-card .card-title').first();
     this.showMoreLanguage = page.getByRole('link', { name: 'Show more' });
     this.noResultsTitle = page.locator('.no-results-title');
     this.appleydFilter = page.getByLabel('plans & pricing');
@@ -30,6 +31,9 @@ export default class SearchTest {
     this.filterButton = page.getByRole('button', { name: 'Filters' });
     this.filterModal = page.locator('.filter-wrapper-mobile expanded');
     this.cardTags = page.locator('.search-card .card-tags-wrapper .card-tag');
+    this.searchCard = page.locator('.search-card');
+    this.profile = page.locator('.feds-profile');
+    this.cardWrapper = page.locator('.card-wrapper');
   }
 
   async cardTitle(text) {
@@ -63,7 +67,7 @@ export default class SearchTest {
 
   async checkCardTitle(asset) {
     const card = await this.cardTitle(asset);
-    await card.isVisible();
+    await expect(card).toBeVisible();
   }
 
   async hasCardTag(asset, tagText) {
@@ -77,9 +81,12 @@ export default class SearchTest {
     return descriptionLocator.isVisible();
   }
 
-  // eslint-disable-next-line class-methods-use-this
   async filterSearchAssets(filter, checkBoxName, exactMatch = false) {
     await filter.click();
+    const { showMoreLanguage } = this;
+    if (await showMoreLanguage.isVisible()) {
+      await showMoreLanguage.click();
+    }
     const checkBox = await this.checkBox(checkBoxName, exactMatch);
     await checkBox.click();
     await filter.click();
@@ -107,6 +114,11 @@ export default class SearchTest {
     const number = parseInt(numberMatch[0], 10);
 
     return number;
+  }
+
+  async getFirstCardTitle() {
+    await this.firstCardTitle.waitFor({ state: 'visible', timeout: 30000 });
+    return (await this.firstCardTitle.innerText()).trim();
   }
 
   async nextPageCLick() {

@@ -8,6 +8,7 @@ let pricelistSignIn;
 const { features } = PricelistSpec;
 const goldAndCertifiedUsers = features.slice(5, 7);
 const regionalAccounts = features.slice(8, 12);
+const distributorRegionAccounts = features.slice(12, 16);
 
 test.describe('Pricelist Page Validation', () => {
   test.beforeEach(async ({ page, browserName, baseURL, context }) => {
@@ -285,6 +286,86 @@ test.describe('Pricelist Page Validation', () => {
         );
         await expect(pricelistPage.firstRegionCell).toContainText(data.text);
       });
+    });
+  });
+  // @pricelist-validation-distr-korea-apac-user @pricelist-validation-distr-turkiye-eureast-user @pricelist-validation-distr-brazil-latam-user @pricelist-validation-distr-india-apac-user
+  distributorRegionAccounts.forEach((feature) => {
+    test(`${feature.name}, ${feature.tags}`, async ({ page }) => {
+      const { data, path, pricelistsPath } = feature;
+
+      await test.step('Sign In with user', async () => {
+        await page.goto(`${path}`);
+        await page.waitForLoadState('domcontentloaded');
+        const signInButtonInt = await pricelistSignIn.getSignInButton(`${features[0].data.signInButtonInternationalText}`);
+        await signInButtonInt.click();
+        await pricelistSignIn.signIn(page, `${data.partnerLevel}`);
+        await pricelistPage.priceListGNav.waitFor({ state: 'visible', timeout: 30000 });
+      });
+
+      await test.step(`Open pricelists page and check "${data.expectedRegion}" pricelist is present`, async () => {
+        await page.goto(`${pricelistsPath}`);
+        await expect(pricelistPage.firstRegionCell).toBeVisible({ timeout: 30000 });
+        await expect(pricelistPage.regionCellsWithText(data.expectedRegion).first()).toBeVisible({ timeout: 30000 });
+      });
+    });
+  });
+  // @pricelist-validation-results-summary-filters-and-end-user-toggle
+  test(`${features[16].name}, ${features[16].tags}`, async ({ page }) => {
+    const { data, path, pricelistsPath } = features[16];
+    const totalCount = async () => (await pricelistPage.getResultsCounts()).total;
+    let countA;
+    let countB;
+
+    await test.step('Sign In with user', async () => {
+      await page.goto(`${path}`);
+      await page.waitForLoadState('domcontentloaded');
+      const signInButtonInt = await pricelistSignIn.getSignInButton(`${features[0].data.signInButtonInternationalText}`);
+      await signInButtonInt.click();
+      await pricelistSignIn.signIn(page, `${data.partnerLevel}`);
+      await pricelistPage.priceListGNav.waitFor({ state: 'visible', timeout: 30000 });
+    });
+
+    await test.step('Verify default results: only direct price lists (A)', async () => {
+      await page.goto(`${pricelistsPath}`);
+      await page.waitForLoadState('networkidle');
+      await expect(pricelistPage.firstRegionCell).toBeVisible({ timeout: 30000 });
+      const { total, direct, endUser } = await pricelistPage.getResultsCounts();
+      expect(direct).toBeGreaterThan(0);
+      expect(endUser).toBe(0);
+      expect(total).toBe(direct);
+      countA = total;
+    });
+
+    await test.step('Include end user price lists (B)', async () => {
+      await pricelistPage.includeEndUserPricelists();
+      await expect.poll(totalCount).toBeGreaterThan(countA);
+      const { total, direct, endUser } = await pricelistPage.getResultsCounts();
+      expect(direct).toBeGreaterThan(0);
+      expect(endUser).toBeGreaterThan(0);
+      countB = total;
+    });
+
+    await test.step('Select first Month checkbox', async () => {
+      await pricelistPage.selectFirstCheckboxInFilter(data.monthFilter);
+      await expect.poll(totalCount).toBeLessThan(countB);
+    });
+
+    await test.step('Clear Month filter and select first Buying program types checkbox', async () => {
+      await pricelistPage.clearFilter(data.monthFilter);
+      await expect.poll(totalCount).toBe(countB);
+      await pricelistPage.selectFirstCheckboxInFilter(data.buyingProgramTypesFilter);
+      await expect.poll(totalCount).toBeLessThan(countB);
+    });
+
+    await test.step('Clear all filters', async () => {
+      await pricelistPage.clearAllFilters.click();
+      await expect.poll(totalCount).toBe(countB);
+    });
+
+    await test.step('Exclude end user price lists', async () => {
+      await pricelistPage.includeEndUserPricelists();
+      await expect.poll(totalCount).toBe(countA);
+      expect((await pricelistPage.getResultsCounts()).endUser).toBe(0);
     });
   });
 });
