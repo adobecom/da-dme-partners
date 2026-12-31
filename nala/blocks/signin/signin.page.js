@@ -13,6 +13,7 @@ export default class SignInPage {
     this.passwordField = page.locator('#PasswordPage-PasswordField');
     this.passwordPageContinueButton = page.locator('//button[@data-id="PasswordPage-ContinueButton"]');
     this.regionPicker = page.locator('.feds-regionPicker-wrapper');
+    this.emailFieldLabel = page.getByText('Email address or mobile phone number', { exact: true });
   }
 
   async getButtonElement(text) {
@@ -26,6 +27,7 @@ export default class SignInPage {
   async signIn(page, partnerLevel) {
     const email = process.env.IMS_EMAIL.split(partnerLevel)[1].split(';')[0];
     await page.waitForLoadState('domcontentloaded');
+    await this.emailFieldLabel.waitFor({ state: 'visible', timeout: 30000 });
     await this.emailField.fill(email);
     await this.emailPageContinueButton.click();
     await this.passwordField.fill(process.env.IMS_PASS);
